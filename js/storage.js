@@ -1,6 +1,5 @@
-
 const STORAGE_PREFIX = "todo_app_v1";
-const API_BASE = "https://api-class-o1lo.onrender.com/api/thangdq23"; 
+const API_BASE = "https://api-class-o1lo.onrender.com/api/thangdq23";
 
 const StorageAPI = {
   getCurrentUser() {
@@ -22,7 +21,6 @@ const StorageAPI = {
     return `${STORAGE_PREFIX}_tasks_${id}`;
   },
 
-
   _loadLocal() {
     const user = this.getCurrentUser();
     const key = this._keyFor(user);
@@ -40,7 +38,6 @@ const StorageAPI = {
     localStorage.setItem(key, JSON.stringify(tasks));
   },
 
-
   _normalize(doc) {
     if (!doc) return doc;
     const t = Object.assign({}, doc);
@@ -50,20 +47,25 @@ const StorageAPI = {
     return t;
   },
 
-
-  async loadTasks() {
+  async loadTasks(filters = {}) {
     const user = this.getCurrentUser();
     if (user && user.accessToken) {
       try {
+        const params = {
+          userId: user.user?._id || user.id || user.email,
+          ...filters,
+        };
+
         const res = await axios.get(`${API_BASE}/tasks`, {
           headers: { Authorization: `Bearer ${user.accessToken}` },
+          params,
         });
-        const data = res.data && res.data.data ? res.data.data : [];
+
+        const data = res.data?.data || [];
         const normalized = data.map((d) => this._normalize(d));
         this._saveLocal(normalized);
         return normalized;
       } catch (e) {
-    
         return this._loadLocal();
       }
     }
@@ -83,8 +85,7 @@ const StorageAPI = {
         all.unshift(normalized);
         this._saveLocal(all);
         return normalized;
-      } catch (e) {
-      }
+      } catch (e) {}
     }
 
     const localId =
@@ -115,8 +116,7 @@ const StorageAPI = {
         }
         this._saveLocal(all);
         return normalized;
-      } catch (e) {
-      }
+      } catch (e) {}
     }
 
     const all = this._loadLocal();
@@ -139,8 +139,7 @@ const StorageAPI = {
         const all = this._loadLocal().filter((x) => x.id !== id);
         this._saveLocal(all);
         return true;
-      } catch (e) {
-      }
+      } catch (e) {}
     }
 
     const all = this._loadLocal().filter((x) => x.id !== id);

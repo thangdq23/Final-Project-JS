@@ -18,22 +18,27 @@ const TaskManager = (function () {
   }
 
   async function addTask(data) {
-    const payload = {
-      title: data.title || "Untitled",
-      description: data.description || "",
-      status: data.status || "todo",
-      priority: data.priority || "medium",
-      category: data.category || "Default",
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
-    const created = await window.StorageAPI.createTask(payload);
-    if (created) {
-      tasks.unshift(created);
-      tasks = sortTasks(tasks);
-    }
-    return created;
+  const user = window.StorageAPI.getCurrentUser();
+
+  const payload = {
+    title: data.title || "Untitled",
+    description: data.description || "",
+    status: data.status || "todo",
+    priority: data.priority || "medium",
+    category: data.category || "Default",
+    userId: user?.user?._id || user?.id || user?.email, 
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+
+  const created = await window.StorageAPI.createTask(payload);
+  if (created) {
+    tasks.unshift(created);
+    tasks = sortTasks(tasks);
   }
+  return created;
+}
+
 
   async function updateTask(id, updates) {
     const updated = await window.StorageAPI.updateTask(id, updates);

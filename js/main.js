@@ -12,12 +12,15 @@ const Main = (function () {
     return { status, search };
   }
 
-  function refresh() {
-    const all = window.TaskManager.getAll();
-    const f = getFilters();
-    let filtered = window.Filter.byStatus(all, f.status);
-    filtered = window.Filter.bySearch(filtered, f.search);
-    window.UI.render(filtered);
+  async function refresh() {
+    const { status, search } = getFilters();
+
+    const filters = {};
+    if (status !== "all") filters.status = status;
+    if (search) filters.q = search;
+
+    const tasks = await window.StorageAPI.loadTasks(filters);
+    window.UI.render(tasks);
   }
 
   async function init() {
